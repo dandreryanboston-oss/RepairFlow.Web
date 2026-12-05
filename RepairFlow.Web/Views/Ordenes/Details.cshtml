@@ -1,0 +1,283 @@
+@model RepairFlow.Web.Models.OrdenTrabajo
+@using RepairFlow.Web.Models.Enums
+@{
+    ViewData["Title"] = $"Orden {Model.NumeroOrden}";
+    var cerrada = Model.Estado is EstadoOrden.Cerrada
+        or EstadoOrden.Entregada
+        or EstadoOrden.Cancelada;
+}
+
+<div class="rf-page-heading">
+    <div>
+        <span class="rf-eyebrow">Detalle operativo</span>
+        <h1>Orden @Model.NumeroOrden</h1>
+        <p>Cliente, equipo, reparación e historial</p>
+    </div>
+    <span class="rf-status status-@Model.Estado.ToString().ToLowerInvariant()">@Model.Estado</span>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@if (User.IsInRole("Administrador") || User.IsInRole("Recepcionista"))
+{
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <div class="rf-card">
+                <h2>Resumen financiero</h2>
+                @if (Model.Factura is null)
+                {
+                    <p class="text-muted mb-0">La orden todavía no tiene factura.</p>
+                }
+                else
+                {
+                    <p class="mb-1">Factura: <strong>@Model.Factura.NumeroFactura</strong></p>
+                    <p class="mb-1">Total: <strong>COP @Model.Factura.Total.ToString("N0")</strong></p>
+                    <p class="mb-0">Estado: <strong>@Model.Factura.Estado</strong></p>
+                }
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="rf-card">
+                <h2>Garantía</h2>
+                @if (!Model.Garantias.Any())
+                {
+                    <p class="text-muted mb-0">No hay garantía registrada.</p>
+                }
+                else
+                {
+                    @foreach (var garantia in Model.Garantias)
+                    {
+                        <p class="mb-1">
+                            <strong>@garantia.Estado</strong>
+                            · @garantia.FechaInicio.ToString("dd/MM/yyyy") a @garantia.FechaVencimiento.ToString("dd/MM/yyyy")
+                        </p>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Cliente</dt>
+                    <dd class="col-sm-9">@Model.Equipo.Cliente.Nombre @Model.Equipo.Cliente.Apellido</dd>
+
+                    <dt class="col-sm-3">Equipo</dt>
+                    <dd class="col-sm-9">@Model.Equipo.TipoEquipo @Model.Equipo.Modelo (@Model.Equipo.Marca.Nombre)</dd>
+
+                    <dt class="col-sm-3">Técnico</dt>
+                    <dd class="col-sm-9">
+                        @if (Model.Tecnico is null)
+                        {
+                            <text>Sin asignar</text>
+                        }
+                        else
+                        {
+                            @Model.Tecnico.Nombre @Model.Tecnico.Apellido
+                        }
+                    </dd>
+
+                    <dt class="col-sm-3">Estado</dt>
+                    <dd class="col-sm-9">@Model.Estado</dd>
+
+                    <dt class="col-sm-3">Prioridad</dt>
+                    <dd class="col-sm-9">@Model.Prioridad</dd>
+
+                    <dt class="col-sm-3">Problema</dt>
+                    <dd class="col-sm-9">@Model.ProblemaReportado</dd>
+
+                    <dt class="col-sm-3">Diagnóstico</dt>
+                    <dd class="col-sm-9">@Model.Diagnostico</dd>
+
+                    <dt class="col-sm-3">Solución</dt>
+                    <dd class="col-sm-9">@Model.Solucion</dd>
+
+                    <dt class="col-sm-3">Fechas</dt>
+                    <dd class="col-sm-9">
+                        Recepción: @Model.FechaRecepcion.ToString("dd/MM/yyyy HH:mm")<br />
+                        Entrega estimada: @Model.FechaEstimadaEntrega?.ToString("dd/MM/yyyy")<br />
+                        Finalización: @Model.FechaFinalizacion?.ToString("dd/MM/yyyy")
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        @if (!cerrada)
+        {
+            <div class="card mb-3">
+                <div class="card-header">Actualizar estado</div>
+                <div class="card-body">
+                    <form asp-action="CambiarEstado" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        @Html.AntiForgeryToken()
+                        <div class="row g-2">
+                            <div class="col-md-5">
+                                <select name="EstadoNuevo" asp-items="Html.GetEnumSelectList<EstadoOrden>()" class="form-select"></select>
+                            </div>
+                            <div class="col-md-5">
+                                <input name="Comentario" class="form-control" placeholder="Comentario del cambio" />
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-primary w-100">Cambiar</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">Servicios</div>
+            <div class="card-body">
+                @if (!Model.DetallesServicio.Any())
+                {
+                    <p class="text-muted">Sin servicios registrados.</p>
+                }
+                else
+                {
+                    <ul class="list-group mb-2">
+                        @foreach (var detail in Model.DetallesServicio)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>@detail.Cantidad × @detail.Servicio.Nombre</span>
+                                <span>COP @((detail.Cantidad * detail.PrecioUnitario).ToString("N0"))</span>
+                            </li>
+                        }
+                    </ul>
+                }
+
+                @if (!cerrada && Model.Factura is null)
+                {
+                    <form asp-action="AgregarServicio" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        @Html.AntiForgeryToken()
+                        <div class="row g-2">
+                            <div class="col-7">
+                                <select name="ServicioId" asp-items="ViewBag.Servicios" class="form-select"></select>
+                            </div>
+                            <div class="col-2">
+                                <input name="Cantidad" type="number" min="1" value="1" class="form-control" />
+                            </div>
+                            <div class="col-3">
+                                <button type="submit" class="btn btn-success w-100">Agregar</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    @foreach (var detail in Model.DetallesServicio)
+                    {
+                        <form asp-action="EliminarDetalleServicio" method="post" class="mt-1">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" name="detalleId" value="@detail.Id" />
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar @detail.Servicio.Nombre</button>
+                        </form>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">Materiales</div>
+            <div class="card-body">
+                @if (!Model.DetallesMaterial.Any())
+                {
+                    <p class="text-muted">Sin materiales registrados.</p>
+                }
+                else
+                {
+                    <ul class="list-group mb-2">
+                        @foreach (var detail in Model.DetallesMaterial)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>@detail.Cantidad × @detail.Material.Nombre</span>
+                                <span>COP @((detail.Cantidad * detail.PrecioUnitario).ToString("N0"))</span>
+                            </li>
+                        }
+                    </ul>
+                }
+
+                @if (!cerrada && Model.Factura is null)
+                {
+                    <form asp-action="AgregarMaterial" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        @Html.AntiForgeryToken()
+                        <div class="row g-2">
+                            <div class="col-7">
+                                <select name="MaterialId" asp-items="ViewBag.Materiales" class="form-select"></select>
+                            </div>
+                            <div class="col-2">
+                                <input name="Cantidad" type="number" min="1" value="1" class="form-control" />
+                            </div>
+                            <div class="col-3">
+                                <button type="submit" class="btn btn-success w-100">Agregar</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    @foreach (var detail in Model.DetallesMaterial)
+                    {
+                        <form asp-action="EliminarDetalleMaterial" method="post" class="mt-1">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" name="detalleId" value="@detail.Id" />
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar @detail.Material.Nombre</button>
+                        </form>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4>Historial</h4>
+@if (!Model.Seguimientos.Any())
+{
+    <p class="text-muted">Sin movimientos registrados.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Anterior</th>
+                    <th>Nuevo</th>
+                    <th>Comentario</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var seguimiento in Model.Seguimientos.OrderBy(s => s.Fecha))
+                {
+                    <tr>
+                        <td>@seguimiento.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@seguimiento.EstadoAnterior</td>
+                        <td>@seguimiento.EstadoNuevo</td>
+                        <td>@seguimiento.Comentario</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+    <a asp-action="Index" class="btn btn-secondary">Volver</a>
+</div>
+

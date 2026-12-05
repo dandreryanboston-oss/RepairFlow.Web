@@ -1,0 +1,55 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RepairFlow</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/repairflow.css" asp-append-version="true" />
+</head>
+<body class="rf-app" data-controller="@ViewContext.RouteData.Values["controller"]">
+<div class="rf-shell">
+    <aside class="rf-sidebar" id="rfSidebar">
+        <div class="rf-brand">
+            <a asp-controller="Dashboard" asp-action="Index" class="rf-brand-link">
+                <span class="rf-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 1 0 13 13h-4A9 9 0 1 1 16 7V3Z"/><path d="M18 2h7v7h-4V6h-3V2Z"/><circle cx="16" cy="16" r="4"/></svg></span>
+                <span><strong>RepairFlow</strong><small>Sistema integral</small></span>
+            </a>
+            <button class="rf-sidebar-close" type="button" aria-label="Cerrar menú" data-rf-sidebar-close>×</button>
+        </div>
+        <nav class="rf-nav" aria-label="Navegación principal">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="rf-nav-section"><span>General</span><a asp-controller="Dashboard" asp-action="Index" class="rf-nav-item" data-rf-route="Dashboard"><b>Dashboard</b></a></div>
+                <div class="rf-nav-section"><span>Gestión operativa</span><a asp-controller="Ordenes" asp-action="Index" class="rf-nav-item" data-rf-route="Ordenes"><b>Órdenes de trabajo</b></a><a asp-controller="Seguimientos" asp-action="Index" class="rf-nav-item" data-rf-route="Seguimientos"><b>Seguimientos</b></a></div>
+                @if (User.IsInRole("Administrador") || User.IsInRole("Recepcionista"))
+                {
+                    <div class="rf-nav-section"><span>Clientes y activos</span><a asp-controller="Clientes" asp-action="Index" class="rf-nav-item" data-rf-route="Clientes"><b>Clientes</b></a><a asp-controller="Equipos" asp-action="Index" class="rf-nav-item" data-rf-route="Equipos"><b>Equipos</b></a><a asp-controller="Marcas" asp-action="Index" class="rf-nav-item" data-rf-route="Marcas"><b>Marcas</b></a></div>
+                    <div class="rf-nav-section"><span>Recursos</span><a asp-controller="Tecnicos" asp-action="Index" class="rf-nav-item" data-rf-route="Tecnicos"><b>Técnicos</b></a><a asp-controller="Servicios" asp-action="Index" class="rf-nav-item" data-rf-route="Servicios"><b>Servicios</b></a><a asp-controller="Materiales" asp-action="Index" class="rf-nav-item" data-rf-route="Materiales"><b>Materiales</b></a></div>
+                    <div class="rf-nav-section"><span>Finanzas</span><a asp-controller="Facturas" asp-action="Index" class="rf-nav-item" data-rf-route="Facturas"><b>Facturas</b></a><a asp-controller="Pagos" asp-action="Index" class="rf-nav-item" data-rf-route="Pagos"><b>Pagos</b></a><a asp-controller="Garantias" asp-action="Index" class="rf-nav-item" data-rf-route="Garantias"><b>Garantías</b></a></div>
+                }
+                @if (User.IsInRole("Administrador") || User.IsInRole("Recepcionista"))
+                {
+                    <div class="rf-nav-section"><span>Analítica</span><a asp-controller="Reportes" asp-action="Index" class="rf-nav-item" data-rf-route="Reportes"><b>Reportes</b></a></div>
+                }
+            }
+        </nav>
+        <div class="rf-sidebar-footer"><div class="rf-security-dot"></div><div><strong>RepairFlow seguro</strong><small>Operación protegida</small></div></div>
+    </aside>
+    <div class="rf-overlay" data-rf-sidebar-close></div>
+    <section class="rf-workspace">
+        <header class="rf-topbar"><div class="rf-topbar-left"><button class="rf-mobile-toggle" type="button" aria-label="Abrir menú" data-rf-sidebar-toggle><span></span><span></span><span></span></button><div><span class="rf-breadcrumb">RepairFlow / Gestión</span><h2>@(ViewData["Title"] ?? "Panel")</h2></div></div><partial name="_LoginPartial" /></header>
+        <main class="rf-main">
+            @if (TempData["Success"] is string success){<div class="rf-alert success" data-rf-alert><span>@success</span><button type="button" aria-label="Cerrar" data-rf-alert-close>×</button></div>}
+            @if (TempData["Error"] is string error){<div class="rf-alert danger" data-rf-alert><span>@error</span><button type="button" aria-label="Cerrar" data-rf-alert-close>×</button></div>}
+            @RenderBody()
+        </main>
+    </section>
+</div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/repairflow.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

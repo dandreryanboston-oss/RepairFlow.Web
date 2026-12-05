@@ -1,0 +1,2 @@
+@model RepairFlow.Web.Models.ViewModels.MaterialInputModel
+@{ViewData["Title"]="Editar material";}<h2>Editar material</h2><form asp-action="Edit" method="post"><input asp-for="Id" type="hidden"/><partial name="_Form" model="Model"/><button class="btn btn-primary">Guardar cambios</button> <a asp-action="Index" class="btn btn-secondary">Cancelar</a></form><partial name="_ValidationScriptsPartial" />

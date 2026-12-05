@@ -1,0 +1,39 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="p-4 mb-4 bg-light rounded-3">
+    <div class="container-fluid py-3">
+        <h1 class="display-6">Sistema RepairFlow</h1>
+        <p class="lead">Gestión de clientes, equipos, reparaciones, facturación y garantías.</p>
+    </div>
+</div>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="row g-3">
+        @if (User.IsInRole("Administrador") || User.IsInRole("Recepcionista"))
+        {
+            <div class="col-md-4"><a class="btn btn-outline-primary w-100 p-3" asp-controller="Clientes" asp-action="Index">Clientes</a></div>
+            <div class="col-md-4"><a class="btn btn-outline-primary w-100 p-3" asp-controller="Equipos" asp-action="Index">Equipos</a></div>
+            <div class="col-md-4"><a class="btn btn-outline-primary w-100 p-3" asp-controller="Tecnicos" asp-action="Index">Técnicos</a></div>
+            <div class="col-md-4"><a class="btn btn-outline-primary w-100 p-3" asp-controller="Servicios" asp-action="Index">Servicios</a></div>
+            <div class="col-md-4"><a class="btn btn-outline-primary w-100 p-3" asp-controller="Materiales" asp-action="Index">Materiales</a></div>
+        }
+        <div class="col-md-4"><a class="btn btn-primary w-100 p-3" asp-controller="Ordenes" asp-action="Index">Órdenes de Trabajo</a></div>
+        @if (User.IsInRole("Administrador") || User.IsInRole("Recepcionista"))
+        {
+            <div class="col-md-4"><a class="btn btn-dark w-100 p-3" asp-controller="Reportes" asp-action="Index">Reportes</a></div>
+        }
+        @if (User.IsInRole("Administrador") || User.IsInRole("Recepcionista"))
+        {
+            <div class="col-md-4"><a class="btn btn-outline-success w-100 p-3" asp-controller="Facturas" asp-action="Index">Facturación</a></div>
+            <div class="col-md-4"><a class="btn btn-outline-success w-100 p-3" asp-controller="Pagos" asp-action="Index">Pagos</a></div>
+            <div class="col-md-4"><a class="btn btn-outline-success w-100 p-3" asp-controller="Garantias" asp-action="Index">Garantías</a></div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info">Inicie sesión para acceder a los módulos del sistema.</div>
+}

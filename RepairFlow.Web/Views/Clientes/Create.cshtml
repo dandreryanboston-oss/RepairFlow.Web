@@ -1,0 +1,3 @@
+@model RepairFlow.Web.Models.ViewModels.ClienteInputModel
+@{ ViewData["Title"]="Nuevo cliente"; }
+<h2>Nuevo cliente</h2><form asp-action="Create" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div>@await Html.PartialAsync("_Form",Model)<button class="btn btn-primary">Guardar</button> <a asp-action="Index" class="btn btn-secondary">Cancelar</a></form><partial name="_ValidationScriptsPartial" />

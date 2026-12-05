@@ -1,0 +1,7 @@
+@model IEnumerable<RepairFlow.Web.Models.Cliente>
+@{ ViewData["Title"]="Clientes"; }
+<h2>Clientes</h2>
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<form method="get" class="row g-2 mb-3"><div class="col-md-6"><input name="search" value="@ViewBag.Search" class="form-control" placeholder="Buscar por nombre, documento o correo" /></div><div class="col-auto"><button class="btn btn-primary">Buscar</button></div><div class="col-auto"><a asp-action="Create" class="btn btn-success">Nuevo cliente</a></div></form>
+@if (!Model.Any()) { <div class="alert alert-secondary">No hay clientes registrados.</div> } else { <div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Nombre</th><th>Documento</th><th>Contacto</th><th>Estado</th><th></th></tr></thead><tbody>@foreach(var c in Model){<tr><td>@c.Nombre @c.Apellido</td><td>@c.TipoDocumento @c.NumeroDocumento</td><td>@c.Correo<br/>@c.Telefono</td><td>@(c.Activo?"Activo":"Inactivo")</td><td><a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Detalles</a> <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Editar</a></td></tr>}</tbody></table></div> }

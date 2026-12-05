@@ -1,0 +1,7 @@
+@model RepairFlow.Web.Models.ViewModels.ReportFilterModel
+@{ var actionName = ViewContext.RouteData.Values["action"]?.ToString(); var exportId = (int)(ViewBag.ReportId ?? 0); }
+<form method="get" class="row g-2 mb-3 d-print-none">
+    <div class="col-md-3"><label class="form-label">Desde</label><input type="date" name="desde" value="@(Model.Desde?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+    <div class="col-md-3"><label class="form-label">Hasta</label><input type="date" name="hasta" value="@(Model.Hasta?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+    <div class="col-md-6 d-flex align-items-end gap-2"><button class="btn btn-primary">Aplicar filtros</button><a asp-action="Exportar" asp-route-id="@exportId" asp-route-desde="@Model.Desde" asp-route-hasta="@Model.Hasta" class="btn btn-success">Exportar CSV</a><button type="button" class="btn btn-outline-secondary" onclick="window.print()">Imprimir</button></div>
+</form>

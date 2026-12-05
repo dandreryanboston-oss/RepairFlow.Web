@@ -1,0 +1,14 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+<ul class="rf-user-menu">
+@if (SignInManager.IsSignedIn(User))
+{
+    var role = User.IsInRole("Administrador") ? "Administrador" : User.IsInRole("Recepcionista") ? "Recepcionista" : User.IsInRole("Tecnico") ? "Técnico" : "Usuario";
+    <li class="rf-user-summary"><span class="rf-avatar">@(User.Identity?.Name?.FirstOrDefault().ToString().ToUpperInvariant() ?? "U")</span><div><strong>@User.Identity?.Name</strong><small>@role</small></div></li>
+    <li><form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/Identity/Account/Login" method="post">@Html.AntiForgeryToken()<button type="submit" class="rf-logout">Cerrar sesión</button></form></li>
+}
+else
+{
+    <li><a asp-area="Identity" asp-page="/Account/Login" class="rf-btn rf-btn-primary">Iniciar sesión</a></li>
+}
+</ul>

@@ -1,0 +1,2 @@
+@model RepairFlow.Web.Models.Marca
+@{ViewData["Title"]="Detalle de marca";}<h2>@Model.Nombre</h2><p>@Model.Descripcion</p><h4>Equipos asociados: @Model.Equipos.Count</h4><a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a><form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline">@Html.AntiForgeryToken()<button class="btn btn-danger">Eliminar</button></form><a asp-action="Index" class="btn btn-secondary">Volver</a>
